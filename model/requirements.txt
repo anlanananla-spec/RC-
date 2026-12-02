@@ -1,0 +1,4 @@
+# Install a CUDA-compatible PyTorch build first; no automatic environment changes.
+torch>=2.6
+torch-geometric>=2.6
+numpy>=1.24

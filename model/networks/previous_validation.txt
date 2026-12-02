@@ -1,0 +1,30 @@
+独立模型目录验证记录
+====================
+
+验证范围：代码整理和可运行性，不是新模型精度实验。
+数据：analog_多模态/数据集_LI_M5_v2。
+来源：li_m5_v2_rerun_gpu234_20261201_r3 源码快照。
+
+通过项目：
+1. core/全部24个提取模块与run.py、model_api.py语法编译及独立导入。
+2. 固定五族划分检查：每折879个不同case，train/val/test互斥。
+3. 九列物理信息；direct三个独立单列头；Reff pin-pin约束。
+4. GPU4真实小样本流程：六个电路（train/val/test各2个），第一阶段1轮、特征缓存，
+   assisted和direct的Cg/Cc/Reff各训练1轮，共6个下游任务全部完成。
+   包含反向传播、验证选模、检查点保存、测试导出、独立指标核验和总汇总。
+   测试目录：/tmp/li_m5_model_smoke_20261202（临时产物，不作为正式结果）。
+5. 已完成原实验的6个检查点兼容测试：five_transistors_ota、seed45、
+   03_fixed_log/candidate和04_direct/direct各含Cg/Cc/Reff。
+   在CPU加载，用不含任何真实标签的图推理；归一化预测与原导出值比对通过。
+   容差rtol=2e-4、atol=2e-6，允许CPU/GPU浮点计算差异。
+6. 新小样本训练产生的6个检查点同样通过标签无关推理和导出预测比对。
+7. 单图和两图批次预测一致性通过；推理使用本目录core模块，没有导入原code目录。
+8. run.py predict CLI已实际执行并生成预测CSV，默认CPU运行。
+
+复查命令（在本目录）：
+  /opt/miniconda3/bin/python test_model.py --reference-root ../code/experiments/li_m5_v2_rerun_gpu234_20261201_r3 --smoke-root /tmp/li_m5_model_smoke_20261202
+
+限制：没有在整理后重新训练完整879样本、五族、三种子；完整训练命令见README.txt。
+目前验证的是与既有检查点兼容、现有预测一致以及端到端运行链路可用。
+训练GPU仅使用4进行短时测试；没有恢复或新增历史后台实验队列。
+原数据、原代码、原检查点和实验结果均未改动。
